@@ -24,8 +24,14 @@ const sectionsSlice = createSlice({
         deleteRecord: (state, action) => {
             const { key, id } = action.payload
             state[key].records = state[key].records.filter(r => r.id !== id)
+        },
+        resetSections: (state) => {
+            state.education.records = [];
+            state.experience.records = [];
+            state.skills.records = [];
+            state.recommendation.records = [];
         }
     }
 })
-export const { setSectionsData, addRecord, updateRecord, deleteRecord } = sectionsSlice.actions
+export const { setSectionsData, addRecord, updateRecord, deleteRecord, resetSections } = sectionsSlice.actions
 export default sectionsSlice.reducer
