@@ -37,7 +37,7 @@ export default function RegisterForm({ setActiveTab }) {
             }, 3000);
 
         } catch (error) {
-            if (error.response && error.response.data) {
+            if (error.response && error.response.data && error.response.data.message) {
                 toast.error(error.response.data.message)
             } else {
                 toast.error('Registration failed. Backend might be down.')
@@ -45,33 +45,33 @@ export default function RegisterForm({ setActiveTab }) {
         }
     }
 
+
     return (
         <form onSubmit={handleRegister}>
             <div className="mb-3">
-                <label className="form-label fw-semibold text-dark" style={{ fontSize: '0.85rem', marginBottom: '0.5rem' }}>Full Name</label>
-                <input type="text" name="name" className="form-control" placeholder="Enter full name" value={form.name} onChange={handleChange} />
+                <label className="auth-label">Full Name</label>
+                <input type="text" name="name" className="auth-input" placeholder="Enter full name" value={form.name} onChange={handleChange} />
             </div>
 
             <div className="mb-3">
-                <label className="form-label fw-semibold text-dark" style={{ fontSize: '0.85rem', marginBottom: '0.5rem' }}>Email</label>
-                <input type="email" name="email" className="form-control" placeholder="Enter email" value={form.email} onChange={handleChange} />
+                <label className="auth-label">Email</label>
+                <input type="email" name="email" className="auth-input" placeholder="Enter email" value={form.email} onChange={handleChange} />
             </div>
 
             <div className="mb-3">
-                <label className="form-label fw-semibold text-dark" style={{ fontSize: '0.85rem', marginBottom: '0.5rem' }}>Password</label>
-                <div className="position-relative">
+                <label className="auth-label">Password</label>
+                <div className="password-wrapper">
                     <input 
                         type={showPassword ? "text" : "password"} 
                         name="password" 
-                        className="form-control" 
+                        className="auth-input" 
                         placeholder="Enter password" 
                         value={form.password} 
                         onChange={handleChange} 
-                        style={{ paddingRight: '40px' }}
                     />
                     <span 
+                        className="password-toggle"
                         onClick={() => setShowPassword(!showPassword)}
-                        style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', cursor: 'pointer', color: '#6c757d' }}
                     >
                         {showPassword ? <FaEyeSlash /> : <FaEye />}
                     </span>
@@ -79,20 +79,19 @@ export default function RegisterForm({ setActiveTab }) {
             </div>
 
             <div className="mb-3">
-                <label className="form-label fw-semibold text-dark" style={{ fontSize: '0.85rem', marginBottom: '0.5rem' }}>Confirm Password</label>
-                <div className="position-relative">
+                <label className="auth-label">Confirm Password</label>
+                <div className="password-wrapper">
                     <input 
                         type={showConfirmPassword ? "text" : "password"} 
                         name="confirmPassword" 
-                        className="form-control" 
+                        className="auth-input" 
                         placeholder="Confirm password" 
                         value={form.confirmPassword} 
                         onChange={handleChange} 
-                        style={{ paddingRight: '40px' }}
                     />
                     <span 
+                        className="password-toggle"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', cursor: 'pointer', color: '#6c757d' }}
                     >
                         {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
                     </span>
@@ -100,20 +99,20 @@ export default function RegisterForm({ setActiveTab }) {
             </div>
 
             <div className="mb-3">
-                <label className="form-label fw-semibold text-dark" style={{ fontSize: '0.85rem', marginBottom: '0.5rem' }}>Role</label>
-                <select name="role" className="form-control" value={form.role} onChange={handleChange}>
+                <label className="auth-label">Role</label>
+                <select name="role" className="form-select-auth" value={form.role} onChange={handleChange}>
                     <option value="user">User</option>
                     <option value="admin">Admin</option>
                 </select>
             </div>
 
-            <button type="submit" className="btn btn-primary w-100 fw-bold mt-4">Register</button>
+            <button type="submit" className="auth-btn">Register</button>
 
-            <div className="text-center mt-3">
-                <span className="text-muted" style={{ fontSize: '0.9rem' }}>Already have an account? </span>
+            <div className="auth-footer-text">
+                <span className="auth-footer-muted">Already have an account? </span>
                 <span 
+                    className="auth-footer-link"
                     onClick={() => setActiveTab('login')} 
-                    style={{ color: '#0d6efd', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.9rem' }}
                 >
                     Login
                 </span>

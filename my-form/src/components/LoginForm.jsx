@@ -6,6 +6,7 @@ import { useDispatch } from 'react-redux'
 import { setUser } from '../store/profileSlice'
 import { loginSchema, validateStepByStep } from '../utils/validationSchemas'
 import { FaEye, FaEyeSlash } from 'react-icons/fa' 
+
 export default function LoginForm({ setActiveTab }) { 
     const navigate = useNavigate()
     const dispatch = useDispatch()
@@ -22,9 +23,9 @@ export default function LoginForm({ setActiveTab }) {
 
         try {
             const res = await axios.post('http://localhost:5000/api/users/login', form)
-            const user = res.data
+            const { accessToken, refreshToken, ...user } = res.data;
 
-            dispatch(setUser(user))
+            dispatch(setUser({ user, accessToken, refreshToken }))
             toast.success('Login successful!')
 
             if (user.role === 'admin') {
@@ -33,7 +34,7 @@ export default function LoginForm({ setActiveTab }) {
                 navigate('/form', { replace: true })
             }
         } catch (error) {
-            if (error.response && error.response.data) {
+            if (error.response && error.response.data && error.response.data.message) {
                 toast.error(error.response.data.message)
             } else {
                 toast.error('Login failed. Backend might be down.')
@@ -42,42 +43,41 @@ export default function LoginForm({ setActiveTab }) {
     }
 
     return (
-        <div style={{ width: '100%' }}>
+        <div>
             <form onSubmit={handleLogin}>
                 <div className="mb-3">
-                    <label className="form-label fw-semibold text-dark" style={{ fontSize: '0.85rem', marginBottom: '0.5rem' }}>Email</label>
-                    <input type="email" name="email" className="form-control" placeholder="Enter email" value={form.email} onChange={handleChange} />
+                    <label className="auth-label">Email</label>
+                    <input type="email" name="email" className="auth-input" placeholder="Enter email" value={form.email} onChange={handleChange} />
                 </div>
                 
                 <div className="mb-3">
-                    <label className="form-label fw-semibold text-dark" style={{ fontSize: '0.85rem', marginBottom: '0.5rem' }}>Password</label>
-                    <div className="position-relative">
+                    <label className="auth-label">Password</label>
+                    <div className="password-wrapper">
                         <input 
                             type={showPassword ? "text" : "password"} 
                             name="password" 
-                            className="form-control" 
+                            className="auth-input" 
                             placeholder="Enter password" 
                             value={form.password} 
                             onChange={handleChange} 
-                            style={{ paddingRight: '40px' }} 
                         />
                         <span 
+                            className="password-toggle"
                             onClick={() => setShowPassword(!showPassword)}
-                            style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', cursor: 'pointer', color: '#6c757d' }}
                         >
                             {showPassword ? <FaEyeSlash /> : <FaEye />}
                         </span>
                     </div>
                 </div>
 
-                <button type="submit" className="btn btn-primary w-100 fw-bold mt-4">Login</button>
+                <button type="submit" className="auth-btn">Login</button>
             </form>
 
-            <div className="text-center mt-3">
-                <span className="text-muted" style={{ fontSize: '0.9rem' }}>Don't have an account? </span>
+            <div className="auth-footer-text">
+                <span className="auth-footer-muted">Don't have an account? </span>
                 <span 
+                    className="auth-footer-link"
                     onClick={() => setActiveTab('register')} 
-                    style={{ color: '#0d6efd', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.9rem' }}
                 >
                     Sign up
                 </span>

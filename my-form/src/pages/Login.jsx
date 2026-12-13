@@ -2,10 +2,7 @@ import AuthCard from "../components/AuthCard"
 
 export default function Login() {
     return (
-        <div
-            className="d-flex justify-content-center align-items-center"
-            style={{ minHeight: '100vh', backgroundColor: '#1e1e1e' }}
-        >
+        <div className="auth-page">
             <AuthCard defaultTab="login" />
         </div>
     )
