@@ -8,9 +8,9 @@ import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 
 const RootRedirect = () => {
-  const user = useSelector(state => state.profile.user)
+  const { user, accessToken } = useSelector(state => state.profile)
 
-  if (!user) return <Navigate to="/login" replace />
+  if (!user || !accessToken) return <Navigate to="/login" replace />
   if (user.role === 'admin') return <Navigate to="/admin" replace />
   return <Navigate to="/form" replace />
 }
@@ -23,8 +23,11 @@ const App = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        <Route element={<ProtectedRoute />}>
+        <Route element={<ProtectedRoute allowedRoles={['admin', 'user']} />}>
           <Route path="/form" element={<><Navbar /><Profile /></>} />
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
           <Route path="/admin" element={<><Navbar /><AdminDashboard /></>} />
         </Route>
 

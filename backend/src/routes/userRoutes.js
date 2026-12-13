@@ -1,10 +1,14 @@
-const express = require('express')
-const router = express.Router()
+const express = require('express');
+const router = express.Router();
+const { getAllUsers, loginUser, registerUser, refreshSession } = require('../controllers/userController');
+const { protect, adminOnly } = require('../middleware/authMiddleware');
+const validate = require('../middleware/validate');
+const { loginSchema, registerSchema } = require('../validations/authValidation');
+const { authLimiter } = require('../middleware/rateLimiter');
 
-const { getAllUsers, loginUser, registerUser } = require('../controllers/userController')
+router.post('/login', authLimiter, validate(loginSchema), loginUser);
+router.post('/register', authLimiter, validate(registerSchema), registerUser);
+router.post('/refresh', refreshSession);
+router.get('/', protect, adminOnly, getAllUsers);
 
-router.get('/', getAllUsers)
-router.post('/login', loginUser)
-router.post('/register', registerUser)
-
-module.exports = router
+module.exports = router;

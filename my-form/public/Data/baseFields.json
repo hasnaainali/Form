@@ -1,0 +1,14 @@
+{
+  "title": "Personal Information",
+  "fields": [
+    { "name": "name", "label": "Name", "type": "text", "placeholder": "Enter full name", "col": "col-md-6" },
+    { "name": "cnic", "label": "CNIC", "type": "text", "placeholder": "13-digit CNIC", "maxLength": 13, "col": "col-md-6" },
+    { "name": "dob", "label": "Date of Birth", "type": "date", "col": "col-md-6" },
+    { "name": "email", "label": "Email", "type": "email", "placeholder": "Email address", "col": "col-md-6" },
+    { "name": "phoneNumber", "label": "Phone Number", "type": "text", "placeholder": "03XXXXXXXXX", "maxLength": 11, "col": "col-md-6" },
+    { "name": "gender", "label": "Gender", "type": "select", "options": ["Male", "Female", "Other"], "col": "col-md-6" },
+    { "name": "maritalStatus", "label": "Marital Status", "type": "select", "options": ["Single", "Married"], "col": "col-md-6" },
+    { "name": "about", "label": "About Me", "type": "textarea", "placeholder": "Short introduction", "col": "col-md-6" }
+  ],
+  "columns": []
+}

@@ -1,12 +1,7 @@
 import * as yup from 'yup'
 
 export const profileSchema = yup.object().shape({
-  profilePhoto: yup.mixed()
-    .required('Profile Photo is required')
-    .test('fileFormat', 'Only PNG, JPG, and JPEG images are allowed', (value) => {
-      if (!value) return false
-      return ['image/png', 'image/jpeg', 'image/jpg'].includes(value.type)
-    }),
+  profilePhoto: yup.mixed().required('Profile Photo is required'),
   name: yup.string().required('Name is required'),
   cnic: yup.string().length(13, 'CNIC must be exactly 13 digits').required('CNIC is required'),
   dob: yup.string().required('Date of Birth is required'),
@@ -17,19 +12,30 @@ export const profileSchema = yup.object().shape({
   about: yup.string().required('About Me is required'),
 })
 
-
-
 export const getSchemaByKey = (key) => {
+
+  const isNotFutureDate = (value) => {
+    if (!value) return true;
+    const selectedDate = new Date(value);
+    const today = new Date();
+    today.setHours(23, 59, 59, 999);
+    return selectedDate <= today;
+  };
+
   if (key === 'education') {
     return yup.object().shape({
       degreeLevel: yup.string().required('Level is required'),
       institute: yup.string().required('Board / University is required'),
-      startDate: yup.string().required('Start Date is required'),
-      endDate: yup.string()
+      startDate: yup
+        .string()
+        .required('Start Date is required')
+        .test('is-not-future', 'Start Date cannot be in the future', isNotFutureDate),
+      endDate: yup
+        .string()
         .required('Completion Date is required')
         .test('is-after-start', 'Completion Date cannot be before Start Date', function (value) {
-          if (!value || !this.parent.startDate) return true
-          return new Date(value) >= new Date(this.parent.startDate)
+          if (!value || !this.parent.startDate) return true;
+          return new Date(value) >= new Date(this.parent.startDate);
         }),
       degreeNameMatric: yup.string().test('is-matric-degree', 'Degree / Group is required', function (value) {
         if (this.parent.degreeLevel === 'Matric' && !value) return false
@@ -81,12 +87,16 @@ export const getSchemaByKey = (key) => {
     return yup.object().shape({
       company: yup.string().required('Company is required'),
       role: yup.string().required('Role is required'),
-      startDate: yup.string().required('Start Date is required'),
-      endDate: yup.string()
+      startDate: yup
+        .string()
+        .required('Start Date is required')
+        .test('is-not-future', 'Start Date cannot be in the future', isNotFutureDate),
+      endDate: yup
+        .string()
         .required('End Date is required')
         .test('is-after-start', 'End Date cannot be before Start Date', function (value) {
-          if (!value || !this.parent.startDate) return true
-          return new Date(value) >= new Date(this.parent.startDate)
+          if (!value || !this.parent.startDate) return true;
+          return new Date(value) >= new Date(this.parent.startDate);
         }),
       description: yup.string().required('Description is required'),
     })
@@ -134,7 +144,6 @@ export const validateStepByStep = (schema, data) => {
   }
 }
 
-
 export const loginSchema = yup.object().shape({
   email: yup.string().email('Invalid email format').required('Email is required'),
   password: yup.string().min(6, 'Password must be at least 6 characters').required('Password is required'),
@@ -144,8 +153,6 @@ export const registerSchema = yup.object().shape({
   name: yup.string().required('Full name is required'),
   email: yup.string().email('Invalid email format').required('Email is required'),
   password: yup.string().min(6, 'Password must be at least 6 characters').required('Password is required'),
-  confirmPassword: yup.string()
-    .oneOf([yup.ref('password'), null], 'Passwords must match')
-    .required('Confirm Password is required'),
+  confirmPassword: yup.string().oneOf([yup.ref('password'), null], 'Passwords must match').required('Confirm Password is required'),
   role: yup.string().oneOf(['admin', 'user'], 'Role must be admin or user').required('Role is required'),
 })
