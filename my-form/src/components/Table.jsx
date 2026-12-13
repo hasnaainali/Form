@@ -35,36 +35,34 @@ export const getCellValue = (fields, column) => {
 
 export default function Table({ columns = [], records = [], onEdit, onDelete, readOnly = false }) {
   if (!records.length) {
-    return <p className="text-muted text-center my-2" style={{ fontSize: '0.85rem' }}>No records found</p>
+    return <p className="table-no-records">No records found</p>
   }
 
   return (
-    <div className="table-responsive">
-      <table className="table table-bordered table-sm align-middle mb-0" style={{ fontSize: '0.8rem' }}>
-        <thead className="table-light">
+    <div className="table-wrapper">
+      <table className="table-custom">
+        <thead>
           <tr>
             {columns.map(col => (
-              <th key={col.key} className="py-2 px-2 text-nowrap">{col.label}</th>
+              <th key={col.key}>{col.label}</th>
             ))}
-            {!readOnly && <th className="py-2 px-2 text-nowrap text-center" style={{ width: 110 }}>Actions</th>}
+            {!readOnly && <th className="table-actions-header">Actions</th>}
           </tr>
         </thead>
         <tbody>
           {records.map(row => (
             <tr key={row.id}>
               {columns.map(col => (
-                <td
-                  key={col.key}
-                  className="py-2 px-2"
-                  style={col.key === 'description' || col.key === 'message' ? { minWidth: '200px', whiteSpace: 'normal' } : {}}
-                >
+                <td key={col.key}>
                   {getCellValue(row.fields || {}, col)}
                 </td>
               ))}
               {!readOnly && (
-                <td className="py-2 px-2 text-nowrap text-center">
-                  <button className="btn btn-warning me-1 py-1 px-2" style={{ fontSize: '0.7rem' }} onClick={() => onEdit(row)}>Edit</button>
-                  <button className="btn btn-danger py-1 px-2" style={{ fontSize: '0.7rem' }} onClick={() => onDelete(row.id)}>Delete</button>
+                <td className="table-actions-cell">
+                  <div className="table-actions-wrapper">
+                    <button className="table-edit-btn" onClick={() => onEdit(row)}>Edit</button>
+                    <button className="table-delete-btn" onClick={() => onDelete(row.id)}>Delete</button>
+                  </div>
                 </td>
               )}
             </tr>

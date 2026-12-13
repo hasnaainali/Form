@@ -62,47 +62,47 @@ export default function Modal({ title, fields = [], initialData, sectionKey, onS
 
     if (field.type === 'select') {
       return (
-        <select className="form-select" {...commonProps}>
+        <select className="modal-select" {...commonProps}>
           <option value="">Select {field.label}</option>
           {field.options?.map(opt => <option key={opt} value={opt}>{opt}</option>)}
         </select>
       )
     }
     if (field.type === 'textarea') {
-      return <textarea className="form-control" rows="1" placeholder={field.placeholder} {...commonProps} />
+      return <textarea className="modal-textarea" rows="2" placeholder={field.placeholder} {...commonProps} />
     }
     if (field.type === 'range') {
       return (
         <div>
-          <input type="range" className="form-range" min={field.min || 1} max={field.max || 100} {...commonProps} />
-          <small className="text-muted">{form[field.name] || 50}%</small>
+          <input type="range" className="modal-range" min={field.min || 1} max={field.max || 100} {...commonProps} />
+          <small className="modal-range-value">{form[field.name] || 50}%</small>
         </div>
       )
     }
-    return <input type={field.type} className="form-control" placeholder={field.placeholder} {...commonProps} />
+    return <input type={field.type} className="modal-input" placeholder={field.placeholder} {...commonProps} />
   }
 
   return (
-    <div className="modal d-block" style={{ background: 'rgba(0,0,0,0.5)', zIndex: 1040 }}>
-      <div className="modal-dialog modal-lg modal-dialog-centered">
-        <div className="modal-content" style={{ zIndex: 1050 }}>
-          <div className="modal-header">
-            <h5 className="modal-title">{initialData ? 'Edit' : 'Add'} {title}</h5>
-            <button type="button" className="btn-close" onClick={onClose}></button>
+    <div className="modal-overlay">
+      <div className="modal-dialog-custom">
+        <div className="modal-content-custom">
+          <div className="modal-header-custom">
+            <h5 className="modal-title-custom">{initialData ? 'Edit' : 'Add'} {title}</h5>
+            <button type="button" className="modal-close-btn" onClick={onClose}>×</button>
           </div>
-          <div className="modal-body">
-            <div className="row g-3">
+          <div className="modal-body-custom">
+            <div className="modal-form-row">
               {fields.map(field => shouldShow(field) && (
-                <div className="col-md-6" key={field.name}>
-                  <label className="form-label">{field.label}</label>
+                <div className="modal-form-field" key={field.name}>
+                  <label className="modal-label">{field.label}</label>
                   {renderField(field)}
                 </div>
               ))}
             </div>
           </div>
-          <div className="modal-footer">
-            <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
-            <button type="button" className="btn btn-primary" onClick={handleSaveClick}>Save</button>
+          <div className="modal-footer-custom">
+            <button type="button" className="modal-cancel-btn" onClick={onClose}>Cancel</button>
+            <button type="button" className="modal-save-btn" onClick={handleSaveClick}>Save</button>
           </div>
         </div>
       </div>
