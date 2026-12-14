@@ -1,14 +1,12 @@
 const bcrypt = require('bcryptjs');
-const userModel = require('../models/userModel');
-const tokenModel = require('../models/tokenModel');
+const { User, RefreshToken } = require('../models');
 const { generateAccessToken, generateRefreshToken, verifyRefreshToken } = require('../services/tokenService');
 
 const getAllUsers = async (req, res) => {
     try {
-        const users = await userModel.getAllUsers();
+        const users = await User.findAll({ attributes: ['id', 'name', 'email', 'role'] });
         res.json(users);
     } catch (error) {
-        console.error(error);
         res.status(500).json({ message: 'Server error' });
     }
 };
@@ -17,23 +15,25 @@ const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        const rows = await userModel.findByEmail(email);
-        if (rows.length === 0) return res.status(404).json({ message: 'Email not registered' });
+        const user = await User.findOne({ where: { email } });
+        if (!user) return res.status(404).json({ message: 'Email not registered' });
 
-        const user = rows[0];
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) return res.status(401).json({ message: 'Incorrect password' });
 
-        const { password: _, ...safeUser } = user;
         const accessToken = generateAccessToken(user.id, user.role);
         const refreshToken = generateRefreshToken(user.id, user.role);
 
-        const expiresAt = Date.now() + 60 * 60 * 1000;
-        await tokenModel.saveRefreshToken(user.id, refreshToken, expiresAt);
+        await RefreshToken.destroy({ where: { user_id: user.id } });
+        await RefreshToken.create({
+            user_id: user.id,
+            token: refreshToken,
+            expires_at: Date.now() + 60 * 60 * 1000
+        });
 
+        const { password: _, ...safeUser } = user.toJSON();
         res.json({ ...safeUser, accessToken, refreshToken });
     } catch (error) {
-        console.error(error);
         res.status(500).json({ message: 'Server error' });
     }
 };
@@ -42,23 +42,25 @@ const registerUser = async (req, res) => {
     try {
         const { name, email, password, role } = req.body;
 
-        const existing = await userModel.findByEmail(email);
-        if (existing.length > 0) return res.status(409).json({ message: 'Email already registered' });
+        const existing = await User.findOne({ where: { email } });
+        if (existing) return res.status(409).json({ message: 'Email already registered' });
 
         const hashedPassword = await bcrypt.hash(password, 10);
         const finalRole = role || 'user';
 
-        const result = await userModel.createUser(name, email, hashedPassword, finalRole);
-        
-        const accessToken = generateAccessToken(result.insertId, finalRole);
-        const refreshToken = generateRefreshToken(result.insertId, finalRole);
+        const user = await User.create({ name, email, password: hashedPassword, role: finalRole });
 
-        const expiresAt = Date.now() + 60 * 60 * 1000;
-        await tokenModel.saveRefreshToken(result.insertId, refreshToken, expiresAt);
+        const accessToken = generateAccessToken(user.id, user.role);
+        const refreshToken = generateRefreshToken(user.id, user.role);
 
-        res.status(201).json({ id: result.insertId, name, email, role: finalRole, accessToken, refreshToken });
+        await RefreshToken.create({
+            user_id: user.id,
+            token: refreshToken,
+            expires_at: Date.now() + 60 * 60 * 1000
+        });
+
+        res.status(201).json({ id: user.id, name, email, role: user.role, accessToken, refreshToken });
     } catch (error) {
-        console.error(error);
         res.status(500).json({ message: 'Server error' });
     }
 };
@@ -66,21 +68,67 @@ const registerUser = async (req, res) => {
 const refreshSession = async (req, res) => {
     try {
         const { refreshToken } = req.body;
+        if (!refreshToken) return res.status(401).json({ message: 'Refresh token required' });
 
         const decoded = verifyRefreshToken(refreshToken);
         if (!decoded) return res.status(401).json({ message: 'Invalid or expired refresh token' });
 
+        const storedToken = await RefreshToken.findOne({ where: { token: refreshToken } });
+        
+        if (!storedToken) {
+            const recentToken = await RefreshToken.findOne({ 
+                where: { user_id: decoded.id },
+                order: [['id', 'DESC']]
+            });
+            
+            if (recentToken && (Date.now() - Number(recentToken.expires_at) < 15000)) {
+                const newAccessToken = generateAccessToken(decoded.id, decoded.role);
+                const newRefreshToken = generateRefreshToken(decoded.id, decoded.role);
+                
+                await RefreshToken.destroy({ where: { user_id: decoded.id } });
+                await RefreshToken.create({
+                    user_id: decoded.id,
+                    token: newRefreshToken,
+                    expires_at: Date.now() + 60 * 60 * 1000
+                });
+                
+                return res.json({ accessToken: newAccessToken, refreshToken: newRefreshToken });
+            }
+            
+            return res.status(401).json({ message: 'Token revoked or invalid' });
+        }
+
+        if (Number(storedToken.expires_at) < Date.now()) {
+            await storedToken.destroy();
+            return res.status(401).json({ message: 'Refresh token expired' });
+        }
+
         const newAccessToken = generateAccessToken(decoded.id, decoded.role);
         const newRefreshToken = generateRefreshToken(decoded.id, decoded.role);
 
-        const expiresAt = Date.now() + 60 * 60 * 1000;
-        await tokenModel.saveRefreshToken(decoded.id, newRefreshToken, expiresAt);
+        await storedToken.destroy();
+        await RefreshToken.create({
+            user_id: decoded.id,
+            token: newRefreshToken,
+            expires_at: Date.now() + 60 * 60 * 1000
+        });
 
         res.json({ accessToken: newAccessToken, refreshToken: newRefreshToken });
     } catch (error) {
-        console.error(error);
         res.status(500).json({ message: 'Server error' });
     }
 };
 
-module.exports = { getAllUsers, loginUser, registerUser, refreshSession };
+const logoutUser = async (req, res) => {
+    try {
+        const { refreshToken } = req.body;
+        if (refreshToken) {
+            await RefreshToken.destroy({ where: { token: refreshToken } });
+        }
+        res.json({ message: 'Logged out successfully' });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
+module.exports = { getAllUsers, loginUser, registerUser, refreshSession, logoutUser };
