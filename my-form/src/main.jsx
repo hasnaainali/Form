@@ -24,7 +24,7 @@ const processQueue = (error, token = null) => {
 
 axios.interceptors.request.use(
   (config) => {
-    if (config.url === 'http://localhost:5000/api/users/refresh' || config.url.includes('/login') || config.url.includes('/register')) {
+    if (config.url?.includes('/users/refresh') || config.url?.includes('/login') || config.url?.includes('/register')) {
       return config;
     }
     const token = store.getState().profile.accessToken;
@@ -40,18 +40,18 @@ axios.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-    
-    if (originalRequest.url.includes('/login') || originalRequest.url.includes('/register')) {
+
+    if (originalRequest.url?.includes('/login') || originalRequest.url?.includes('/register')) {
       return Promise.reject(error);
     }
 
     if (
-      error.response?.status === 401 && 
-      !originalRequest._retry && 
-      originalRequest.url !== 'http://localhost:5000/api/users/refresh'
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !originalRequest.url?.includes('/users/refresh')
     ) {
       if (isRefreshing) {
-        return new Promise(function(resolve, reject) {
+        return new Promise(function (resolve, reject) {
           failedQueue.push({ resolve, reject });
         }).then(token => {
           originalRequest.headers.Authorization = 'Bearer ' + token;
@@ -67,10 +67,10 @@ axios.interceptors.response.use(
         if (!refreshToken) throw new Error("No refresh token");
 
         const res = await axios.post('http://localhost:5000/api/users/refresh', { refreshToken });
-        
+
         store.dispatch(updateTokens(res.data));
         processQueue(null, res.data.accessToken);
-        
+
         originalRequest.headers.Authorization = 'Bearer ' + res.data.accessToken;
         return axios(originalRequest);
       } catch (refreshError) {
