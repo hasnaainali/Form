@@ -1,16 +1,13 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const morgan = require('morgan');
 const path = require('path');
 const app = express();
 
 app.use(helmet({ crossOriginResourcePolicy: false }));
-
-app.use(cors({
-    origin: 'http://localhost:5173',
-    credentials: true
-}));
-
+app.use(cors({ origin: 'http://localhost:5173', credentials: true }));
+app.use(morgan('dev'));
 app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
