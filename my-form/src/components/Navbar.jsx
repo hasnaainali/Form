@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, NavLink } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useDispatch, useSelector } from 'react-redux'
+import axios from 'axios'
 import { logoutUser, updateProfile } from '../store/profileSlice'
 import { resetSections } from '../store/sectionsSlice'
 import { FaBars, FaTimes } from 'react-icons/fa'
@@ -10,9 +11,18 @@ export default function Navbar() {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const user = useSelector(state => state.profile.user)
+  const refreshToken = useSelector(state => state.profile.refreshToken)
   const [isOpen, setIsOpen] = useState(false)
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      if (refreshToken) {
+        await axios.post('http://localhost:5000/api/users/logout', { refreshToken });
+      }
+    } catch (error) {
+      console.error("Logout API failed", error);
+    }
+
     dispatch(logoutUser())
     dispatch(updateProfile({ 
         name: '', cnic: '', dob: '', email: '', 
